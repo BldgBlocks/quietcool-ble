@@ -245,7 +245,9 @@ class FanBridge:
                         raise ConnectionError("Failed to connect (disconnected immediately)")
 
                     await client.start_notify(CHAR_UUID, self._notification_handler)
-                    response = await self._send("Login", PhoneID=self.phone_id)
+                    # Weak-signal fans (attic-mounted, RSSI < -75) can take
+                    # well over 5s to answer the Login round trip.
+                    response = await self._send("Login", timeout=15.0, PhoneID=self.phone_id)
 
                     if not response or response.get("Result") != "Success":
                         await client.disconnect()
